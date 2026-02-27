@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=IBM+Plex+Sans+Condensed&display=swap"
+    rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+
+  <meta charset="UTF-8" />
+  <title>陪你讀SHU</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body onclick="handleClick(event)">
+  <div class="hamburger" id="hamburger" onclick="toggleMenu()">☰</div>
+  <div id="sideMenu" class="side-menu">
+    <button onclick="goPage('bag.html')">backpack</button>
+    <button onclick="goPage('store.html')">store</button>
+    <button onclick="goPage('todo_list.html')">to do list </button>
+    <button onclick="goPage('name.html')">change name </button>
+    <button id="fullscreenBtn" onclick="toggleFullscreen()">full screen</button>
+
+
+
+  </div>
+
+
+  <div class="main-wrapper">
+    <div class="title-container" style="display: flex; align-items: center; gap: 15px; margin-bottom: 10px;">
+      <img id="userAvatar" src="sit.PNG"
+        style="width: 50px; height: 50px; border: 3px solid black; border-radius: 50%; background: white; image-rendering: pixelated; box-shadow: 3px 3px 0 black;" />
+      <div id="idolTitle">Shu陪你讀SHU</div>
+    </div>
+    <div id="time" onclick="customizeTimer()">25:00</div>
+    <div class="idolTextWrapper">
+      <div id="idolText">　</div>
+    </div>
+    <div class="plates">🍽️ 盤子數量：<span id="plateCount">0</span></div>
+    <div class="buttons">
+      <button onclick="startTimer()">開始</button>
+      <button onclick="pauseTimer()">暫停</button>
+      <button onclick="resetTimer()">重設</button>
+    </div>
+    <div id="progressWrapper">
+      <div id="progressBar"></div>
+    </div>
+  </div>
+
+  <img id="idol" src="sit.PNG"
+    style="position:absolute;  width:73px; height:73px; z-index:10; image-rendering:pixelated;" />
+
+  <img id="dogHaku" src="haku_sit.PNG"
+    style="position:absolute; width:48px; height:48px; z-index:9; display:none; image-rendering:pixelated;" />
+  <img id="dogMata" src="mata_sit.PNG"
+    style="position:absolute; width:48px; height:48px; z-index:9; display:none; image-rendering:pixelated;" />
+  <img id="dogMoya" src="moya_sit.PNG"
+    style="position:absolute; width:48px; height:48px; z-index:9; display:none; image-rendering:pixelated;" />
+
+
+
+
+
+
+  <div id="heartTrail"></div>
+
+  <!-- SPA Overlays -->
+  <!-- Backpack Overlay -->
+  <div id="backpackOverlay" class="overlay" style="display:none;">
+    <div class="card-wrapper">
+      <!-- 左邊卡片：偶像區 (複製自 bag.html, 但 ID 改名避免衝突/或共用 Logic) -->
+      <!-- 注意：這裡我們需要兩個 display area 嗎？
+           既然是 Overlay，我們可以直接顯示一個類似 bag.html 的結構。
+           為了簡單，完全複製 bag.html 的 .card-wrapper 內容。
+      -->
+      <div class="card" style="position: relative;">
+        <div class="card-inner" style="margin-top: 24px;">
+          <img id="bagIdolStatic" src="sit.PNG"
+            style="width: 120px; height: 120px; image-rendering: pixelated; display: block; margin: 0 auto 20px;" />
+          <div id="bagIdolNameText"
+            style="text-align: center; font-family: 'VT323', monospace; font-size: 37px; margin-bottom: 12px; padding-bottom: 4px; border-bottom: 2px solid #000; width: fit-content; margin-left: auto; margin-right: auto;">
+          </div>
+
+          <div class="idol-info">
+            等級：<span id="bagIdolLevel">1</span><br />
+            經驗值：<span id="bagIdolExp">0</span> / <span id="bagExpToNext">100</span>
+            <div class="pixel-bar" id="bagExpBarContainer"></div>
+          </div>
+
+          <div class="idolTextWrapper">
+            <div id="bagIdolText"></div>
+          </div>
+        </div>
+        <!-- 夥伴顯示 -->
+        <div id="dogDisplayContainer" style="
+            position: absolute; bottom: 20px; left: 0; right: 0; margin: 0 auto; width: 230px;
+            display: flex; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px;
+            max-height: 120px; overflow-y: auto; padding-bottom: 4px; z-index: 10;">
+        </div>
+      </div>
+
+      <!-- 右邊：背包操作 -->
+      <div class="card">
+        <h1 style="font-weight: normal;">backpack</h1>
+        <div class="tabs">
+          <div class="tab active" data-tab="food" onclick="switchTab('food')">🍽️ 食物</div>
+          <div class="tab" data-tab="decor" onclick="switchTab('decor')">👥 夥伴</div>
+          <div class="tab" data-tab="avatar" onclick="switchTab('avatar')">👤 頭像</div>
+        </div>
+        <div class="tab-content-container">
+          <div class="tab-panel active" id="tab_food">
+            <div class="item-button" onclick="feedIdol('cake')">🍰 蛋糕：<span id="cake">0</span></div>
+            <div class="item-button" onclick="feedIdol('vege')">🥬 蔬菜：<span id="vege">0</span></div>
+            <div class="item-button" onclick="feedIdol('kimchi_rice')">🍛 泡菜炒飯：<span id="kimchi_rice">0</span></div>
+            <div class="item-button" onclick="feedIdol('rice')">🍚 白飯：<span id="rice">0</span></div>
+          </div>
+          <div class="tab-panel" id="tab_decor">
+            <div class="item-button" onclick="toggleDog('dog_haku')">🐶 Haku：<span id="bag_dog_haku">❌</span></div>
+            <div class="item-button" onclick="toggleDog('dog_mata')">🐶 Mata：<span id="bag_dog_mata">❌</span></div>
+            <div class="item-button" onclick="toggleDog('dog_moya')">🐶 Moya：<span id="bag_dog_moya">❌</span></div>
+            <div class="item-button" onclick="toggleDog('char_miyeon')">👩 Miyeon：<span id="bag_char_miyeon">❌</span>
+            </div>
+            <div class="item-button" onclick="toggleDog('char_minnie')">👩 Minnie：<span id="bag_char_minnie">❌</span>
+            </div>
+            <div class="item-button" onclick="toggleDog('char_soyeon')">👩 Soyeon：<span id="bag_char_soyeon">❌</span>
+            </div>
+            <div class="item-button" onclick="toggleDog('char_yuqi')">👩 Yuqi：<span id="bag_char_yuqi">❌</span></div>
+          </div>
+          <div class="tab-panel" id="tab_avatar">
+            <div id="avatarGrid" class="avatar-grid"></div>
+          </div>
+        </div>
+        <div class="buttons">
+          <button onclick="closeOverlay('backpackOverlay')">回首頁</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Store Overlay -->
+  <div id="storeOverlay" class="overlay" style="display:none;">
+    <div class="main-wrapper" style="background: white; padding: 20px; border-radius: 20px; border: 4px solid black;">
+      <div class="idolTextWrapper">
+        <div style="font-family: 'VT323'; font-size:24px;">用盤子換你喜歡的東西 🍽️</div>
+      </div>
+      <div class="plates">🍽️ 目前有：<span id="storePlateCount">0</span> 盤子</div>
+      <div class="buttons" style="display:flex; flex-direction:column; gap:10px;">
+        <button onclick="buyItem('idol_egg', 5)" id="btn_idol_egg">🥚 偶像蛋（5盤子）</button>
+        <button onclick="buyItem('cake', 3)">🍰 蛋糕（3盤子）</button>
+        <button onclick="buyItem('vege', 1)"> 蔬菜（1盤子）</button>
+        <button onclick="buyItem('kimchi_rice', 2)"> 泡菜炒飯（2盤子）</button>
+        <button onclick="buyItem('rice', 1)"> 白飯（1盤子）</button>
+        <button onclick="closeOverlay('storeOverlay')">回首頁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Todo List Overlay -->
+  <div id="todoOverlay" class="overlay" style="display:none;">
+    <div class="todo-wrapper">
+      <h1>to do list</h1>
+      <ul id="todoList"></ul>
+      <div style="display: flex; gap: 10px; margin-top: 10px; width: 100%; justify-content: center;">
+        <input type="text" id="todoInput" placeholder="輸入一件事..." />
+        <button onclick="addTodo()">新增</button>
+      </div>
+      <div style="margin-top: 10px; display:flex; gap:10px;">
+        <button onclick="deleteSelected()">刪除已完成</button>
+        <button onclick="closeOverlay('todoOverlay')">回首頁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Name Overlay -->
+  <div id="nameOverlay" class="overlay" style="display:none;">
+    <div class="main-wrapper"
+      style="background: white; padding: 40px; border-radius: 20px; border: 4px solid black; text-align:center;">
+      <h1 style="font-family:'VT323';">what's her name? </h1>
+      <input type="text" id="idolNameInput" placeholder="輸入名字..."
+        style="padding:10px; font-size:16px; margin: 20px 0; border:2px solid black; border-radius:8px;" />
+      <div class="buttons">
+        <button onclick="saveName()">完成命名</button>
+        <button onclick="closeOverlay('nameOverlay')">取消</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+
+
+</body>
+
+</html>

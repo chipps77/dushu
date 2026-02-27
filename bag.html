@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+
+<html lang="zh-Hant">
+
+<head>
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+
+  <link href="https://cdn.jsdelivr.net/gh/Unifoundry/Unifont@14.0.01/font-builds/unifont.min.css" rel="stylesheet" />
+  <meta charset="utf-8" />
+  <title>背包</title>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+  <link href="style.css" rel="stylesheet" />
+  <style>
+    body {
+
+      font-family: monospace;
+      font-size: 14px;
+      letter-spacing: 0.5px;
+    }
+
+    .card h1 {
+      text-align: center;
+      font-family: 'VT323', monospace;
+      font-size: 37px;
+      font-weight: normal;
+      margin-top: 20;
+      margin-bottom: 10px;
+    }
+
+    .item-button {
+      display: inline-block;
+      background-color: #fff;
+      border: 2px solid #000;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .item-button:hover {
+      background-color: #f0f0f0;
+      transform: scale(1.02);
+    }
+
+    .card-wrapper {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+    }
+
+    .card {
+      background: #fff;
+      border: 4px solid #000;
+      border-radius: 24px;
+      box-shadow: 8px 8px 0 #000;
+      padding: 32px;
+      width: 280px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    #idolStatic {
+      width: 128px;
+      height: 128px;
+      image-rendering: pixelated;
+      align-self: center;
+    }
+
+
+
+    .pixel-bar {
+      display: flex;
+      gap: 2px;
+      justify-content: center;
+      margin: 6px auto 0 auto;
+      width: fit-content;
+    }
+
+
+  /* 移除舊的 #idolText 樣式，改用與主頁相同的設定 */
+.idolTextWrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 15px;      /* 調整與上方等級資訊的距離 */
+  margin-bottom: 10px;
+}
+
+#idolText {
+  font-family: 'Press Start 2P', cursive; /* 使用像素風字體 */
+  font-size: 13px;
+  color: #000;
+  background-color: #fff;
+  padding: 10px 20px;
+  border: 4px solid #000;      /* 粗黑外框 */
+  border-radius: 8px;
+  box-shadow: 4px 4px 0 #000;  /* 黑色陰影 */
+  text-align: center;
+  display: inline-block;
+  min-height: 36px;
+  line-height: 1.2;
+  transition: opacity 0.3s ease;
+}
+    #idolText:empty {
+      display: none;
+    }
+
+
+    button {
+      font-size: 14px;
+      font-family: sans-serif;
+      padding: 10px 20px;
+      cursor: pointer;
+    }
+
+    .idol-info {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="main-wrapper">
+    <div class="card-wrapper">
+
+      <!-- 左邊卡片：偶像區 -->
+      <div class="card" style="position: relative;">
+        <div class="card-inner" style="margin-top: 24px;">
+          <!-- 偶像圖片 -->
+          <img id="idolStatic" src="sit.PNG"
+            style="width: 120px; height: 120px; image-rendering: pixelated; display: block; margin: 0 auto 20px;" />
+          <div id="idolNameText" style="text-align: center;
+            font-family: 'VT323', monospace;
+            font-size: 37px;
+            margin-bottom: 12px;
+            padding-bottom: 4px;
+            border-bottom: 2px solid #000;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;">
+          </div>
+
+
+          <!-- 等級與經驗條 -->
+          <div class="idol-info">
+            等級：<span id="idolLevel">1</span><br />
+            經驗值：<span id="idolExp">0</span> / <span id="expToNext">100</span>
+            <div class="pixel-bar" id="expBarContainer"></div>
+          </div>
+
+          <!-- 舒華說話 -->
+          <div class="idolTextWrapper">
+            <div id="idolText"></div>
+          </div>
+        </div>
+
+        <!-- 狗狗圖片與名字，固定在卡片底部 -->
+        <!-- 狗狗圖片與名字，固定在卡片底部 -->
+        <div id="dogDisplayContainer" style="
+            position: absolute;
+            bottom: 20px; 
+            left: 0;
+            right: 0;
+            margin: 0 auto;
+            width: 230px;
+            display: flex; 
+            flex-direction: row; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+            gap: 4px;
+            max-height: 120px; 
+            overflow-y: auto; 
+            padding-bottom: 4px;
+            z-index: 10;
+        ">
+        </div>
+      </div>
+
+
+
+      <!-- 右邊卡片：背包區 -->
+      <div class="card">
+        <h1>backpack</h1>
+        <!-- 分頁標籤 -->
+        <div class="tabs">
+          <div class="tab active" data-tab="food" onclick="switchTab('food')">🍽️ 食物</div>
+          <div class="tab" data-tab="decor" onclick="switchTab('decor')">👥 夥伴</div>
+          <div class="tab" data-tab="avatar" onclick="switchTab('avatar')">👤 頭像</div>
+          <!-- <div class="tab" data-tab="style" onclick="switchTab('style')">👗 造型</div> -->
+        </div>
+        <!-- 固定高度的內容容器 -->
+        <div class="tab-content-container">
+          <div class="tab-panel active" id="tab_food">
+            <div class="item-button" onclick="feedIdol('cake')">🍰 蛋糕：<span id="cake">0</span></div>
+            <div class="item-button" onclick="feedIdol('vege')">🥬 蔬菜：<span id="vege">0</span></div>
+            <div class="item-button" onclick="feedIdol('kimchi_rice')">🍛 泡菜炒飯：<span id="kimchi_rice">0</span></div>
+            <div class="item-button" onclick="feedIdol('rice')">🍚 白飯：<span id="rice">0</span></div>
+
+          </div>
+          <div class="tab-panel" id="tab_decor">
+            <!-- <div class="item-button" onclick="changeDecor()">🌼 裝飾品：<span id="bg_flower">❌</span></div> -->
+            <div class="item-button" onclick="toggleDog('dog_haku')">🐶 Haku：<span id="dog_haku">❌</span></div>
+            <div class="item-button" onclick="toggleDog('dog_mata')">🐶 Mata：<span id="dog_mata">❌</span></div>
+            <div class="item-button" onclick="toggleDog('dog_moya')">🐶 Moya：<span id="dog_moya">❌</span></div>
+            <div class="item-button" onclick="toggleDog('char_miyeon')">👩 Miyeon：<span id="char_miyeon">❌</span></div>
+            <div class="item-button" onclick="toggleDog('char_minnie')">👩 Minnie：<span id="char_minnie">❌</span></div>
+            <div class="item-button" onclick="toggleDog('char_soyeon')">👩 Soyeon：<span id="char_soyeon">❌</span></div>
+            <div class="item-button" onclick="toggleDog('char_yuqi')">👩 Yuqi：<span id="char_yuqi">❌</span></div>
+          </div>
+          <div class="tab-panel" id="tab_avatar">
+            <div id="avatarGrid" class="avatar-grid"></div>
+          </div>
+          <!-- <div class="tab-panel" id="tab_style"><div class="item-button" onclick="changeSkin()">👗 新造型：<span id="skin_v2">❌</span></div></div> -->
+        </div>
+        <!-- 回首頁按鈕 -->
+        <div class="buttons">
+          <button onclick="goHome()">回首頁</button>
+        </div>
+        <script>
+          function goHome() {
+
+            localStorage.setItem("fromBag", "true");
+            window.location.href = "index.html";
+          }
+        </script>
+      </div>
+    </div>
+  </div>
+
+  <script>
+
+
+    function updateDogVisualInBag() {
+      const container = document.getElementById("dogDisplayContainer");
+      container.innerHTML = "";
+
+      // Just clear checks
+      const dogs = [
+        { key: "dog_moya", img: "moya_sit.PNG", name: "Moya" },
+        { key: "dog_haku", img: "haku_sit.PNG", name: "Haku" },
+        { key: "dog_mata", img: "mata_sit.PNG", name: "Mata" },
+        { key: "char_miyeon", img: "miyeon_sit.PNG", name: "Miyeon" },
+        { key: "char_minnie", img: "minnie_sit.PNG", name: "Minnie" },
+        { key: "char_soyeon", img: "soyeon_sit.PNG", name: "Soyeon" },
+        { key: "char_yuqi", img: "yuqi_sit.PNG", name: "Yuqi" }
+      ];
+
+
+      dogs.forEach(dog => {
+        const show = localStorage.getItem("display_" + dog.key) === "true";
+        if (show) {
+          const wrapper = document.createElement("div");
+          // Individual item layout
+          wrapper.style.display = "flex";
+          wrapper.style.flexDirection = "column";
+          wrapper.style.alignItems = "center";
+          wrapper.style.width = "auto";
+          wrapper.style.margin = "0 6px";
+          wrapper.style.marginBottom = "8px";
+
+          const img = document.createElement("img");
+          img.src = dog.img;
+          img.style.width = "50px";
+          img.style.height = "50px";
+          img.style.imageRendering = "pixelated";
+
+          const label = document.createElement("div");
+          label.textContent = dog.name;
+          label.style.fontSize = "12px";
+          label.style.marginTop = "2px";
+          label.style.textAlign = "center";
+
+          wrapper.appendChild(img);
+          wrapper.appendChild(label);
+          container.appendChild(wrapper);
+        }
+      });
+    }
+
+
+    function goHome() {
+      localStorage.setItem("fromBag", "true");
+      window.location.href = "index.html";
+    }
+
+    function updateDecorDisplay() {
+      // Removed decoration logic
+    }
+
+
+
+
+    const expTable = { 1: 89, 2: 106, 3: 520, 4: 1314, 5: 2000, 6: 2018 };
+    const idolName = localStorage.getItem("idolName") || "Shu";
+
+    function expNeeded(level) {
+      return expTable[level] || 99999;
+    }
+
+    function getExpInfo() {
+      return {
+        level: parseInt(localStorage.getItem("idol_level") || "1"),
+        exp: parseInt(localStorage.getItem("idol_exp") || "0")
+      };
+    }
+
+    function updateExpDisplay() {
+      const { level, exp } = getExpInfo();
+      const needed = expNeeded(level);
+      document.getElementById("idolLevel").textContent = level;
+      document.getElementById("idolExp").textContent = exp;
+      document.getElementById("expToNext").textContent = needed;
+
+      const container = document.getElementById("expBarContainer");
+      container.innerHTML = "";
+      const total = 10;
+      const filled = Math.floor((exp / needed) * total);
+      for (let i = 0; i < total; i++) {
+        const block = document.createElement("div");
+        block.style.backgroundColor = i < filled ? "#e0e0e0" : "#fff";
+        container.appendChild(block);
+      }
+    }
+
+
+    // function updateDogGroupDisplay... removed combined image logic
+    // function updateCombinedDogImage... removed
+
+
+    function updateDogDisplay(key) {
+      // Note: key should be full key e.g. "dog_haku" or "char_miyeon"
+      // But my ID logic in HTML is id="dog_haku" etc. matches the key.
+      const owned = localStorage.getItem("item_" + key) === "true";
+      const show = localStorage.getItem("display_" + key) === "true";
+      const span = document.getElementById(key); // The span inside the button
+      if (!span) return;
+      const button = span.closest(".item-button"); // The button itself
+
+      if (!owned) {
+        if (button) button.style.display = "none"; // HIDE unowned
+      } else {
+        if (button) button.style.display = "flex"; // SHOW owned
+        if (show) {
+          span.textContent = "✔ 顯示";
+          if (button) button.classList.add("in-use");
+        } else {
+          span.textContent = "✔";
+          if (button) button.classList.remove("in-use");
+        }
+      }
+    }
+
+    function toggleDog(key) {
+      const owned = localStorage.getItem("item_" + key) === "true";
+      if (!owned) {
+        alert("你還沒有這個夥伴唷！");
+        return;
+      }
+
+      const current = localStorage.getItem("display_" + key) === "true";
+      localStorage.setItem("display_" + key, (!current).toString());
+
+      // Nice-to-have: name lookup
+      const nameMap = {
+        dog_haku: "Haku", dog_mata: "Mata", dog_moya: "Moya",
+        char_miyeon: "Miyeon", char_minnie: "Minnie", char_soyeon: "Soyeon", char_yuqi: "Yuqi"
+      };
+      const name = nameMap[key] || "夥伴";
+
+      speak((!current ? `${name} 來陪你走走囉～` : `${name} 回去休息了唷～`));
+      updateDogDisplay(key);
+      updateDogVisualInBag();
+
+    }
+
+
+
+    function updateSkinDisplay() {
+      // Removed
+    }
+
+
+
+    function speak(text) {
+      const bubble = document.getElementById("idolText");
+      const name = idolName;
+
+      // 顯示泡泡
+      bubble.style.display = "flex";
+      bubble.style.opacity = "1";
+      bubble.innerText = "";  // ← 更保險的清空方式
+
+      const fullText = name + "：" + text;
+      let index = 0;
+
+      const typingInterval = setInterval(() => {
+        bubble.innerText += fullText[index];
+        index++;
+        if (index >= fullText.length) {
+          clearInterval(typingInterval);
+          setTimeout(() => {
+            bubble.innerText = "";           // ← 確保內容清掉
+            bubble.style.opacity = "0";      // 淡出
+            // 不設 display，讓 :empty 自動生效
+          }, 5000);
+        }
+      }, 50);
+    }
+
+    function feedIdol(itemKey) {
+      const nameMap = {
+        "cake": "蛋糕", "vege": "蔬菜", "kimchi_rice": "泡菜炒飯", "rice": "白飯"
+      };
+      const expMap = {
+        "cake": 16, "vege": 6, "kimchi_rice": 20, "rice": 6
+      };
+      const reactionMap = {
+        "cake": "是起司的吧～我最喜歡了",
+        "vege": "算你識相，女明星需要葉子",
+        "kimchi_rice": "嗚哇...辣辣的但是好香，可是我在戒澱粉誒",
+        "rice": "我在戒澱粉啦，真是..."
+      };
+      let raw = localStorage.getItem("item_" + itemKey);
+      let count = parseInt(raw);
+      if (isNaN(count) || count <= 0) {
+        alert("你沒有這個食物唷！");
+        return;
+      }
+
+      const confirmFeed = confirm(`要餵${idolName}吃${nameMap[itemKey]}嗎？`);
+      if (confirmFeed) {
+        count -= 1;
+        localStorage.setItem("item_" + itemKey, count.toString());
+        document.getElementById(itemKey).textContent = count;
+
+        let level = parseInt(localStorage.getItem("idol_level") || "1");
+        let exp = parseInt(localStorage.getItem("idol_exp") || "0");
+        exp += expMap[itemKey] || 0;
+
+        let leveledUp = false;
+        while (exp >= expNeeded(level)) {
+          exp -= expNeeded(level);
+          level++;
+          leveledUp = true;
+        }
+        /* Removed skin level up reward */
+
+
+        localStorage.setItem("idol_exp", exp);
+        localStorage.setItem("idol_level", level);
+        updateExpDisplay();
+
+        speak(reactionMap[itemKey] || `${idolName}好像吃得很開心 💗`);
+
+        if (leveledUp) {
+          alert(`🎉 ${idolName}升級了！目前等級 ${level}！`);
+        }
+      }
+    }
+
+
+    function changeDecor() {
+      // Removed
+    }
+
+
+
+
+
+    /* Avatar Logic */
+    function renderAvatars() {
+      const grid = document.getElementById("avatarGrid");
+      grid.innerHTML = "";
+
+      // Define Avatars
+      const avatars = [
+        { key: "dog_moya", name: "Moya", img: "avatar_dog_moya.PNG" },
+        { key: "dog_haku", name: "Haku", img: "avatar_dog_haku.png" },
+        { key: "dog_mata", name: "Mata", img: "avatar_dog_mata.png" },
+        { key: "char_miyeon", name: "Miyeon", img: "avatar_char_miyeon.PNG" },
+        { key: "char_minnie", name: "Minnie", img: "avatar_char_minnie.PNG" },
+        { key: "char_soyeon", name: "Soyeon", img: "avatar_char_soyeon.PNG" },
+        { key: "char_yuqi", name: "Yuqi", img: "avatar_char_yuqi.PNG" }
+      ];
+
+      const current = localStorage.getItem("current_avatar");
+
+      avatars.forEach(av => {
+        const owned = localStorage.getItem("avatar_" + av.key) === "true";
+        if (!owned) return;
+
+        const btn = document.createElement("div");
+        btn.className = "avatar-btn";
+        if (current === av.key) btn.classList.add("in-use");
+
+        btn.onclick = () => toggleAvatar(av.key, av.name);
+
+        const img = document.createElement("img");
+        img.src = av.img;
+        img.className = "avatar-img";
+        // Fallback
+        img.onerror = function () { this.src = "sit.PNG"; };
+
+        const lbl = document.createElement("div");
+        lbl.textContent = current === av.key ? "使用中" : av.name;
+        lbl.style.fontSize = "12px";
+
+        btn.appendChild(img);
+        btn.appendChild(lbl);
+        grid.appendChild(btn);
+      });
+    }
+
+    function toggleAvatar(key, name) {
+      const owned = localStorage.getItem("avatar_" + key) === "true";
+      if (!owned) return;
+
+      const current = localStorage.getItem("current_avatar");
+
+      if (current === key) {
+        // Already in use -> Ask to unequip
+        if (confirm(`是否要取下 ${name} 頭像，換回初始頭像？`)) {
+          localStorage.removeItem("current_avatar");
+          updateAvatarDisplay();
+        }
+      } else {
+        // Change to this one
+        const msg = current ? `是否將頭像更換為 ${name}？` : `是否將頭像更換為 ${name}？`;
+        if (confirm(msg)) {
+          localStorage.setItem("current_avatar", key);
+          updateAvatarDisplay();
+        }
+      }
+    }
+
+    function updateAvatarDisplay() {
+      renderAvatars();
+      // Also update the static image on left
+      const current = localStorage.getItem("current_avatar");
+      const img = document.getElementById("idolStatic");
+      if (current) {
+        const map = {
+          dog_haku: "avatar_dog_haku.png",
+          dog_mata: "avatar_dog_mata.png",
+          dog_moya: "avatar_dog_moya.PNG",
+          char_miyeon: "avatar_char_miyeon.PNG",
+          char_minnie: "avatar_char_minnie.PNG",
+          char_soyeon: "avatar_char_soyeon.PNG",
+          char_yuqi: "avatar_char_yuqi.PNG"
+        };
+        if (map[current]) img.src = map[current];
+      } else {
+        // Default
+        img.src = "sit.PNG";
+      }
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tab);
+      });
+      document.querySelectorAll('.tab-panel').forEach(el => {
+        el.classList.toggle('active', el.id === 'tab_' + tab);
+      });
+    }
+
+
+    window.onload = () => {
+
+      // Avatar Sync: Ensure owned characters have their avatars
+      const syncKeys = ["dog_haku", "dog_mata", "dog_moya", "char_miyeon", "char_minnie", "char_soyeon", "char_yuqi"];
+      syncKeys.forEach(key => {
+        if (localStorage.getItem("item_" + key) === "true") {
+          if (localStorage.getItem("avatar_" + key) !== "true") {
+            console.log("Syncing avatar for " + key);
+            localStorage.setItem("avatar_" + key, "true");
+          }
+        }
+      });
+
+      updateDogVisualInBag();
+
+      // Haku/Mata/Moya ...
+      const allKeys = ["dog_haku", "dog_mata", "dog_moya", "char_miyeon", "char_minnie", "char_soyeon", "char_yuqi"];
+      allKeys.forEach(k => updateDogDisplay(k));
+
+      // updateCombinedDogImage(); // Removed
+      document.getElementById("idolNameText").textContent = idolName;
+
+
+
+      switchTab('food');
+      updateAvatarDisplay(); // New init
+
+
+
+
+
+      // 顯示目前的食物數量
+      ["cake", "vege", "kimchi_rice", "rice"].forEach(item => {
+        document.getElementById(item).textContent =
+          localStorage.getItem("item_" + item) || "0";
+      });
+
+      // 初始化經驗值條與等級文字
+      updateExpDisplay();
+    };
+
+  </script>
+</body>
+
+</html>

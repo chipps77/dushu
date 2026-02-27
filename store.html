@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>商店</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <div class="main-wrapper">
+    <div class="idolTextWrapper">
+      <div id="idolText">用盤子換你喜歡的東西 🍽️</div>
+    </div>
+    <div class="plates">🍽️ 目前有：<span id="plateCount">0</span> 盤子</div>
+    <div class="buttons">
+      <!-- <button onclick="buyItem('bg_flower', 3)">🌼 裝飾品（3盤子）</button> -->
+      <button onclick="buyItem('idol_egg', 5)" id="btn_idol_egg">🥚 偶像蛋（5盤子）</button>
+      <button onclick="buyItem('cake', 3)">🍰 蛋糕（3盤子）</button>
+      <button onclick="buyItem('vege', 1)"> 蔬菜（1盤子）</button>
+      <button onclick="buyItem('kimchi_rice', 2)"> 泡菜炒飯（2盤子）</button>
+      <button onclick="buyItem('rice', 1)"> 白飯（1盤子）</button>
+      <button onclick="goBack()">回首頁</button>
+    </div>
+  </div>
+
+  <script>
+    const quantityItems = ["cake", "vege", "kimchi_rice", "rice"];
+
+    function goBack() {
+      localStorage.setItem("fromStore", "true");
+      window.location.href = "index.html";
+    }
+
+    document.getElementById("plateCount").textContent =
+      localStorage.getItem("plates") || "0";
+
+    function buyItem(itemKey, cost) {
+      const plates = parseInt(localStorage.getItem("plates") || "0");
+      if (plates >= cost) {
+        localStorage.setItem("plates", (plates - cost).toString());
+
+        if (quantityItems.includes(itemKey)) {
+          const current = parseInt(localStorage.getItem("item_" + itemKey) || "0");
+          localStorage.setItem("item_" + itemKey, (current + 1).toString());
+        } else {
+          localStorage.setItem("item_" + itemKey, "true");
+        }
+
+        if (itemKey === "idol_egg") {
+          const roll = Math.random();
+
+          const chars = [
+            { key: "dog_haku", name: "狗狗 Haku", prob: 0.15 },
+            { key: "dog_mata", name: "狗狗 Mata", prob: 0.15 },
+            { key: "dog_moya", name: "狗狗 Moya", prob: 0.15 },
+            { key: "char_miyeon", name: "Miyeon", prob: 0.08 },
+            { key: "char_minnie", name: "Minnie", prob: 0.08 },
+            { key: "char_soyeon", name: "Soyeon", prob: 0.08 },
+            { key: "char_yuqi", name: "Yuqi", prob: 0.08 }
+          ];
+
+          let accumulated = 0;
+          let wonChar = null;
+
+          // 檢查是否已全部擁有
+          // 但我們買的時候才抽，所以先抽
+          for (let c of chars) {
+            accumulated += c.prob;
+            if (roll < accumulated) {
+              wonChar = c;
+              break;
+            }
+          }
+
+          function giveRice(count = 3) {
+            const current = parseInt(localStorage.getItem("item_rice") || "0");
+            localStorage.setItem("item_rice", (current + count).toString());
+            alert("🍚 沒抽到/已擁有，獲得了 " + count + " 碗白飯"); // 需求說已擁有給蛋糕，但這裡簡單點或照舊
+          }
+
+          function giveCake(count = 1) {
+            const current = parseInt(localStorage.getItem("item_cake") || "0");
+            localStorage.setItem("item_cake", (current + count).toString());
+            alert("🍰 已擁有該夥伴，改送蛋糕！");
+          }
+
+          if (wonChar) {
+            const hasIt = localStorage.getItem("item_" + wonChar.key) === "true";
+            if (!hasIt) {
+              localStorage.setItem("item_" + wonChar.key, "true");
+              // Give avatar as well
+              localStorage.setItem("avatar_" + wonChar.key, "true");
+              alert("🎉 恭喜抽到了 " + wonChar.name + "！\n獲得了夥伴也獲得了對應頭像！");
+            } else {
+              giveCake();
+            }
+          } else {
+            giveRice();
+          }
+
+          checkAllOwned();
+        }
+
+
+
+
+
+        document.getElementById("plateCount").textContent = localStorage.getItem("plates");
+        alert("購買成功：" + itemKey);
+      } else {
+        alert("你的盤子不夠唷！");
+      }
+    }
+    function checkAllOwned() {
+      const keys = [
+        "item_dog_haku", "item_dog_mata", "item_dog_moya",
+        "item_char_miyeon", "item_char_minnie", "item_char_soyeon", "item_char_yuqi"
+      ];
+      const allOwned = keys.every(k => localStorage.getItem(k) === "true");
+      const btn = document.getElementById("btn_idol_egg");
+      if (btn) {
+        if (allOwned) {
+          btn.style.display = "none";
+        } else {
+          btn.style.display = "inline-block";
+        }
+      }
+    }
+
+    // Init check
+    checkAllOwned();
+  </script>
+</body>
+
+</html>
